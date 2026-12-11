@@ -390,23 +390,18 @@ return;
 
 const btn = document.getElementById("btnRegister");
 btn.disabled = true;
-showMsg("clientMsg", "Se trimite cererea către tabel...", "ok");
+showMsg("clientMsg", "Se verifică / se creează cardul...", "ok");
 
 try {
-await fetch(SCRIPT_URL, {
-method: "POST",
-mode: "no-cors",
-body: JSON.stringify({ action: "register", prenume, telefon: digits })
-});
+const url = `${SCRIPT_URL}?action=register&prenume=${encodeURIComponent(prenume)}&telefon=${encodeURIComponent(digits)}&_=${Date.now()}`;
+const res = await fetch(url);
+const data = await res.json();
 
-await new Promise((r) => setTimeout(r, 900));
-const data = await fetchCardByPhoneOrId(digits, "");
-
-if (data && data.ok && data.card) {
-showMsg("clientMsg", "Card pregătit! Arată codul ID frizerului.", "ok");
-renderClientCard(data.card);
+if (!data.ok) {
+showMsg("clientMsg", data.error || "Eroare la salvare.", "err");
 } else {
-showMsg("clientMsg", "Cererea a fost trimisă. Mai apasă o dată pe buton dacă nu apare imediat.", "ok");
+showMsg("clientMsg", data.existed ? "Card găsit! Arată codul ID frizerului." : "Card creat! Ai deja 1 bifă.", "ok");
+renderClientCard(data.card);
 }
 } catch (err) {
 showMsg("clientMsg", "Nu s-a putut conecta la server.", "err");
@@ -414,6 +409,7 @@ showMsg("clientMsg", "Nu s-a putut conecta la server.", "err");
 btn.disabled = false;
 }
 }
+
 
 async function lookupCardForBarber() {
 const val = document.getElementById("lookupValue").value.trim();
