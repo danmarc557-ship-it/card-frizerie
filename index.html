@@ -151,12 +151,6 @@ opacity: 0.6;
 cursor: not-allowed;
 }
 
-.btn-secondary {
-background: var(--card-2);
-color: var(--text);
-border: 1px solid var(--border);
-}
-
 .msg {
 margin-top: 12px;
 padding: 10px 12px;
@@ -266,7 +260,6 @@ font-weight: 600;
 <button class="tab-btn" id="tabBarber" onclick="switchTab('barber')">Frizer (PIN)</button>
 </div>
 
-<!-- PANOU CLIENT -->
 <div class="panel active" id="panelClient">
 <label for="clientName">Prenume</label>
 <input id="clientName" type="text" placeholder="Ex: Andrei" />
@@ -292,7 +285,6 @@ font-weight: 600;
 </div>
 </div>
 
-<!-- PANOU FRIZER -->
 <div class="panel" id="panelBarber">
 <label for="barberPin">PIN Frizer</label>
 <input id="barberPin" type="password" inputmode="numeric" placeholder="Introdu PIN-ul" />
@@ -370,14 +362,6 @@ document.getElementById("bProgress").textContent = `${card.bife} / ${MAX_BIFE} b
 renderStamps("bStamps", Number(card.bife || 0));
 }
 
-async function fetchCardByPhoneOrId(phone, id) {
-const query = id
-? `action=get&id=${encodeURIComponent(id)}`
-: `action=get&telefon=${encodeURIComponent(phone)}`;
-const res = await fetch(`${SCRIPT_URL}?${query}&_=${Date.now()}`);
-return await res.json();
-}
-
 async function registerOrFind() {
 const prenume = document.getElementById("clientName").value.trim();
 const telefon = document.getElementById("clientPhone").value.trim();
@@ -395,7 +379,8 @@ showMsg("clientMsg", "Se verifică / se creează cardul...", "ok");
 try {
 const url = `${SCRIPT_URL}?action=register&prenume=${encodeURIComponent(prenume)}&telefon=${encodeURIComponent(digits)}&_=${Date.now()}`;
 const res = await fetch(url);
-const data = await res.json();
+const text = await res.text();
+const data = JSON.parse(text);
 
 if (!data.ok) {
 showMsg("clientMsg", data.error || "Eroare la salvare.", "err");
@@ -410,7 +395,6 @@ btn.disabled = false;
 }
 }
 
-
 async function lookupCardForBarber() {
 const val = document.getElementById("lookupValue").value.trim();
 if (!val) {
@@ -419,12 +403,19 @@ return;
 }
 
 const isId = val.toUpperCase().startsWith("CARD-");
+const query = isId
+? `action=get&id=${encodeURIComponent(val.toUpperCase())}`
+: `action=get&telefon=${encodeURIComponent(val)}`;
+
 showMsg("barberMsg", "Se caută cardul...", "ok");
 
 try {
-const data = await fetchCardByPhoneOrId(isId ? "" : val, isId ? val.toUpperCase() : "");
-if (!data || !data.ok) {
-showMsg("barberMsg", (data && data.error) || "Cardul nu a fost găsit.", "err");
+const res = await fetch(`${SCRIPT_URL}?${query}&_=${Date.now()}`);
+const text = await res.text();
+const data = JSON.parse(text);
+
+if (!data.ok) {
+showMsg("barberMsg", data.error || "Cardul nu a fost găsit.", "err");
 } else {
 showMsg("barberMsg", "Card găsit.", "ok");
 renderBarberCard(data.card);
@@ -448,23 +439,16 @@ return;
 showMsg("barberMsg", "Se adaugă bifa...", "ok");
 
 try {
-await fetch(SCRIPT_URL, {
-method: "POST",
-mode: "no-cors",
-body: JSON.stringify({
-action: "add_stamp",
-pin,
-query: currentBarberCardId
-})
-});
+const url = `${SCRIPT_URL}?action=add_stamp&pin=${encodeURIComponent(pin)}&query=${encodeURIComponent(currentBarberCardId)}&_=${Date.now()}`;
+const res = await fetch(url);
+const text = await res.text();
+const data = JSON.parse(text);
 
-await new Promise((r) => setTimeout(r, 900));
-const data = await fetchCardByPhoneOrId("", currentBarberCardId);
-if (data && data.ok && data.card) {
+if (!data.ok) {
+showMsg("barberMsg", data.error || "Nu s-a putut actualiza.", "err");
+} else {
 showMsg("barberMsg", "Bifa a fost actualizată!", "ok");
 renderBarberCard(data.card);
-} else {
-showMsg("barberMsg", "Verifică PIN-ul (2931) sau caută cardul din nou.", "ok");
 }
 } catch (err) {
 showMsg("barberMsg", "Eroare de conexiune.", "err");
@@ -475,7 +459,9 @@ window.addEventListener("DOMContentLoaded", async () => {
 const savedId = localStorage.getItem("frizerie_card_id");
 if (!savedId) return;
 try {
-const data = await fetchCardByPhoneOrId("", savedId);
+const res = await fetch(`${SCRIPT_URL}?action=get&id=${encodeURIComponent(savedId)}&_=${Date.now()}`);
+const text = await res.text();
+const data = JSON.parse(text);
 if (data && data.ok && data.card) {
 renderClientCard(data.card);
 }
