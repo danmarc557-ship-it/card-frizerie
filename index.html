@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Card Fidelitate Frizerie</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181b22;
+      --card-2: #202530;
+      --text: #f3f5f8;
+      --muted: #9aa3b2;
+      --accent: #f5b942;
+      --accent-dark: #18140b;
+      --ok: #2ecc71;
+      --err: #ff5c5c;
+      --border: rgba(255, 255, 255, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1d222d 0%, var(--bg) 65%);
+      color: var(--text);
+      padding: 20px 14px 48px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(245, 185, 66, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: -0.02em;
+    }
+
+    .sub {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--card);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      margin-top: 12px;
+    }
+
+    label:first-child {
+      margin-top: 0;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: var(--accent-dark);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .msg {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .msg.ok {
+      display: block;
+      background: rgba(46, 204, 113, 0.14);
+      color: #8ef0b6;
+      border: 1px solid rgba(46, 204, 113, 0.35);
+    }
+
+    .msg.err {
+      display: block;
+      background: rgba(255, 92, 92, 0.14);
+      color: #ff9d9d;
+      border: 1px solid rgba(255, 92, 92, 0.35);
+    }
+
+    .loyalty-card {
+      margin-top: 16px;
+      background: linear-gradient(145deg, #252b38, #161920);
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      border-radius: 18px;
+      padding: 18px;
+      display: none;
+    }
+
+    .loyalty-card.show {
+      display: block;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .client-name {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .client-id {
+      font-size: 12px;
+      color: var(--accent);
+      background: rgba(245, 185, 66, 0.14);
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-weight: 700;
+    }
+
+    .client-meta {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .stamps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin: 18px 0;
+    }
+
+    .stamp {
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      border: 1px dashed rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.03);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .stamp.filled {
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .progress-text {
+      text-align: center;
+      font-size: 14px;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .barber-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="badge">CARD FIDELITATE DIGITAL</div>
+      <h1>Frizeria</h1>
+      <p class="sub">10 vizite = următoarea tunsoare cadou</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabClient" onclick="switchTab('client')">Client</button>
+      <button class="tab-btn" id="tabBarber" onclick="switchTab('barber')">Frizer (PIN)</button>
+    </div>
+
+    <!-- PANOU CLIENT -->
+    <div class="panel active" id="panelClient">
+      <label for="clientName">Prenume</label>
+      <input id="clientName" type="text" placeholder="Ex: Andrei" />
+
+      <label for="clientPhone">Număr de telefon</label>
+      <input id="clientPhone" type="tel" placeholder="Ex: 0722123456" />
+
+      <button class="btn" id="btnRegister" onclick="registerOrFind()">Deschide / Creează cardul</button>
+      <div class="msg" id="clientMsg"></div>
+
+      <div class="loyalty-card" id="clientCardBox">
+        <div class="card-top">
+          <div>
+            <div class="client-name" id="cName">—</div>
+            <div class="client-meta" id="cPhone">—</div>
+          </div>
+          <div class="client-id" id="cId">CARD-0000</div>
+        </div>
+
+        <div class="stamps" id="cStamps"></div>
+        <div class="progress-text" id="cProgress">0 / 10 bife</div>
+        <div class="client-meta" id="cLastVisit" style="text-align:center; margin-top:6px;">Ultima vizită: —</div>
+      </div>
+    </div>
+
+    <!-- PANOU FRIZER -->
+    <div class="panel" id="panelBarber">
+      <label for="barberPin">PIN Frizer</label>
+      <input id="barberPin" type="password" inputmode="numeric" placeholder="Introdu PIN-ul" />
+
+      <label for="lookupValue">ID Card sau Telefon client</label>
+      <input id="lookupValue" type="text" placeholder="Ex: CARD-4821 sau 0722123456" />
+
+      <button class="btn" id="btnLookup" onclick="lookupCardForBarber()">Caută cardul</button>
+      <div class="msg" id="barberMsg"></div>
+
+      <div class="loyalty-card" id="barberCardBox">
+        <div class="card-top">
+          <div>
+            <div class="client-name" id="bName">—</div>
+            <div class="client-meta" id="bPhone">—</div>
+          </div>
+          <div class="client-id" id="bId">CARD-0000</div>
+        </div>
+
+        <div class="stamps" id="bStamps"></div>
+        <div class="progress-text" id="bProgress">0 / 10 bife</div>
+
+        <div class="barber-actions">
+          <button class="btn" onclick="stampCard('+1')">+1 Bifă</button>
+          <button class="btn btn-secondary" onclick="stampCard('-1')">-1 Bifă</button>
+        </div>
+        <button class="btn btn-secondary" onclick="stampCard('reset')">Resetează la 0 (după premiu)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwlhxRosL-VgQ24JcAqoHMJ5g_nZaOXedE_CzsJCu5ABWbALrmb-gEWu8AszzYBjPlq/exec";
+    const MAX_BIFE = 10;
+    let currentBarberCardId = "";
+
+    function switchTab(tab) {
+      document.getElementById("tabClient").classList.toggle("active", tab === "client");
+      document.getElementById("tabBarber").classList.toggle("active", tab === "barber");
+      document.getElementById("panelClient").classList.toggle("active", tab === "client");
+      document.getElementById("panelBarber").classList.toggle("active", tab === "barber");
+    }
+
+    function showMsg(elId, text, type) {
+      const el = document.getElementById(elId);
+      el.textContent = text;
+      el.className = "msg " + type;
+    }
+
+    function renderStamps(containerId, count) {
+      const box = document.getElementById(containerId);
+      box.innerHTML = "";
+      for (let i = 1; i <= MAX_BIFE; i++) {
+        const div = document.createElement("div");
+        div.className = "stamp" + (i <= count ? " filled" : "");
+        div.textContent = i <= count ? "✓" : i;
+        box.appendChild(div);
+      }
+    }
+
+    function renderClientCard(card) {
+      document.getElementById("clientCardBox").classList.add("show");
+      document.getElementById("cName").textContent = card.prenume;
+      document.getElementById("cPhone").textContent = "Tel: " + card.telefon;
+      document.getElementById("cId").textContent = card.id;
+      document.getElementById("cProgress").textContent = `${card.bife} / ${MAX_BIFE} bife` + (card.bife >= MAX_BIFE ? " — Tunsoare cadou!" : "");
+      document.getElementById("cLastVisit").textContent = "Ultima vizită: " + (card.ultima_vizita || "—");
+      renderStamps("cStamps", Number(card.bife || 0));
+      localStorage.setItem("frizerie_card_id", card.id);
+    }
+
+    function renderBarberCard(card) {
+      currentBarberCardId = card.id;
+      document.getElementById("barberCardBox").classList.add("show");
+      document.getElementById("bName").textContent = card.prenume;
+      document.getElementById("bPhone").textContent = "Tel: " + card.telefon;
+      document.getElementById("bId").textContent = card.id;
+      document.getElementById("bProgress").textContent = `${card.bife} / ${MAX_BIFE} bife`;
+      renderStamps("bStamps", Number(card.bife || 0));
+    }
+
+    async function registerOrFind() {
+      const prenume = document.getElementById("clientName").value.trim();
+      const telefon = document.getElementById("clientPhone").value.trim();
+
+      if (!prenume || telefon.replace(/\D/g, "").length < 6) {
+        showMsg("clientMsg", "Introdu prenumele și un număr de telefon valid.", "err");
+        return;
+      }
+
+      const btn = document.getElementById("btnRegister");
+      btn.disabled = true;
+      showMsg("clientMsg", "Se verifică / se creează cardul...", "ok");
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "register", prenume, telefon })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          showMsg("clientMsg", data.error || "Eroare la salvare.", "err");
+        } else {
+          showMsg("clientMsg", data.existed ? "Card găsit! Arată codul ID frizerului." : "Card creat! Ai deja 1 bifă.", "ok");
+          renderClientCard(data.card);
+        }
+      } catch (err) {
+        showMsg("clientMsg", "Nu s-a putut conecta la server.", "err");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function lookupCardForBarber() {
+      const val = document.getElementById("lookupValue").value.trim();
+      if (!val) {
+        showMsg("barberMsg", "Introdu ID-ul cardului sau numărul de telefon.", "err");
+        return;
+      }
+
+      const isId = val.toUpperCase().startsWith("CARD-");
+      const query = isId
+        ? `action=get&id=${encodeURIComponent(val.toUpperCase())}`
+        : `action=get&telefon=${encodeURIComponent(val)}`;
+
+      showMsg("barberMsg", "Se caută cardul...", "ok");
+
+      try {
+        const res = await fetch(`${SCRIPT_URL}?${query}`);
+        const data = await res.json();
+        if (!data.ok) {
+          showMsg("barberMsg", data.error || "Cardul nu a fost găsit.", "err");
+        } else {
+          showMsg("barberMsg", "Card găsit.", "ok");
+          renderBarberCard(data.card);
+        }
+      } catch (err) {
+        showMsg("barberMsg", "Eroare la căutare.", "err");
+      }
+    }
+
+    async function stampCard(mode) {
+      const pin = document.getElementById("barberPin").value.trim();
+      if (!pin) {
+        showMsg("barberMsg", "Introdu PIN-ul frizerului.", "err");
+        return;
+      }
+      if (!currentBarberCardId) {
+        showMsg("barberMsg", "Caută mai întâi un card.", "err");
+        return;
+      }
+
+      showMsg("barberMsg", "Se actualizează bifele...", "ok");
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "stamp",
+            pin,
+            id: currentBarberCardId,
+            mode
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          showMsg("barberMsg", data.error || "Nu s-a putut actualiza.", "err");
+        } else {
+          showMsg("barberMsg", "Actualizat cu succes!", "ok");
+          renderBarberCard(data.card);
+        }
+      } catch (err) {
+        showMsg("barberMsg", "Eroare de conexiune.", "err");
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      const savedId = localStorage.getItem("frizerie_card_id");
+      if (!savedId) return;
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=get&id=${encodeURIComponent(savedId)}`);
+        const data = await res.json();
+        if (data.ok && data.card) {
+          renderClientCard(data.card);
+        }
+      } catch (_) {}
+    });
+  </script>
+</body>
+</html>
